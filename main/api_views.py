@@ -12,7 +12,7 @@ from main.permissions import IsPortfolioOwnerOrEditorOrReadOnly
 from main.serializers import (
     bookSerializer, certificateSerializer, experienceSerializer,
 )
-
+from rest_framework.authentication import TokenAuthentication, SessionAuthentication
 
 
 @api_view(["GET", "HEAD", "POST"])
@@ -72,7 +72,7 @@ def book_star(request, book_id):
 
 
 @api_view(["GET", "HEAD", "POST"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([SessionAuthentication, TokenAuthentication])
 @permission_classes([IsPortfolioOwnerOrEditorOrReadOnly])
 def certificate_list(request):
     if request.method in ("GET", "HEAD"):
@@ -96,7 +96,7 @@ def certificate_list(request):
 
 
 @api_view(["GET", "HEAD", "PUT", "PATCH", "DELETE"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([SessionAuthentication, TokenAuthentication])
 @permission_classes([IsPortfolioOwnerOrEditorOrReadOnly])
 def certificate_detail(request, certificate_id):
     certificate = get_object_or_404(
@@ -124,7 +124,7 @@ def certificate_detail(request, certificate_id):
 
 
 @api_view(["POST"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([SessionAuthentication, TokenAuthentication])
 @permission_classes([IsAuthenticated])
 def certificate_star(request, certificate_id):
     certificate = get_object_or_404(Certificate, pk=certificate_id)
@@ -216,4 +216,9 @@ def api_logout(request):
 
 """curl -X GET http://localhost:8000/api/v1/certificate/ \
   -H "Authorization: Token f3b0ae095d292f61fdd5e1ebde07431cfc55c046"
+
+  curl -X POST http://localhost:8000/api/v1/certificate/ \
+  -H "Authorization: Token f3b0ae095d292f61fdd5e1ebde07431cfc55c046" \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Test Cert", "issuer": "Dicoding", "date": "2026-11-28"}'
 """
